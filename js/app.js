@@ -184,19 +184,18 @@ class AmbientMixer {
       this.currentSoundState[soundId] = volume;
 
       //Ako je zvuk pauziran -- nema zvuka,pusti svuk ponovo
-      this.soundManager.setVolume(soundId, volume);
+      //(jacina se mnozi sa master volume-om)
+      this.soundManager.setVolume(soundId, (volume * this.masterVolume) / 100);
       await this.soundManager.playSound(soundId);
       this.ui.updatePlayButton(soundId, true);
       //Update volume display
       this.ui.updateVolumeDisplay(soundId, volume);
     } else {
       //ako ima zvuka,ugasi ga
+      //Set current sound state to 0 when paused (zvuk izlazi iz miksa)
       this.soundManager.pauseSound(soundId);
       this.currentSoundState[soundId] = 0;
       this.ui.updatePlayButton(soundId, false);
-
-      //Set current sound state to 0 when paused
-      this.currentSoundState[soundId] = 0;
     }
     //update main play btn
     this.updateMainPlayButtonState();
@@ -211,16 +210,23 @@ class AmbientMixer {
         this.ui.updatePlayButton(sound.id, false);
       });
     } else {
-      //Toggle sounds ON
-      for (const [soundId, audio] of this.soundManager.audioElements) {
-        const card = document.querySelector(`[data-sound=${soundId}]`);
+      //Toggle sounds ON - nastavi trenutni miks (zvuci koji su svirali pre pauze).
+      //Ako miks jos ne postoji, pusti sve zvuke na 30%.
+      let soundIds = Object.keys(this.currentSoundState).filter(
+        (id) => this.currentSoundState[id] > 0
+      );
+      if (soundIds.length === 0) {
+        soundIds = [...this.soundManager.audioElements.keys()];
+      }
+      for (const soundId of soundIds) {
+        const audio = this.soundManager.audioElements.get(soundId);
+        const card = document.querySelector(`[data-sound="${soundId}"]`);
         const slider = card?.querySelector(".volume-slider");
-        if (slider) {
+        if (audio && slider) {
           let volume = parseInt(slider.value);
           if (volume === 0) {
             volume = 30;
-            slider.value = 30;
-            this.ui.updateVolumeDisplay(soundId, 30);
+            this.ui.updateVolumeDisplay(soundId, volume);
           }
           this.currentSoundState[soundId] = volume;
           const effectiveVolume = (volume * this.masterVolume) / 100;
@@ -228,21 +234,24 @@ class AmbientMixer {
           this.ui.updatePlayButton(soundId, true);
         }
       }
-      //Play all sound
-      this.soundManager.playAll();
-      this.ui.updateMainPlayButton(true);
+      //Play sounds from the mix
+      this.soundManager.playAll(soundIds);
+      this.ui.updateMainPlayButton(soundIds.length > 0);
     }
   }
   // Set sound volume
   setSoundVolume(soundId, volume) {
-    //Set sound volume in state
-    this.currentSoundState[soundId] = volume;
-    // console.log(this.currentSoundState);
+    const audio = this.soundManager.audioElements.get(soundId);
+    //Set sound volume in state - samo za zvuke koji su u miksu (sviraju,
+    //ili su pauzirani sa Pause All), da slider na ugasenom zvuku
+    //ne zavrsi u sacuvanom presetu
+    if ((audio && !audio.paused) || this.currentSoundState[soundId] > 0) {
+      this.currentSoundState[soundId] = volume;
+    }
 
     //Calculate effective volume wuth master volume
     const effectiveVolume = (volume * this.masterVolume) / 100;
     //Update the sound volume with the scale volume
-    const audio = this.soundManager.audioElements.get(soundId);
     if (audio) {
       audio.volume = effectiveVolume / 100;
     }
@@ -355,13 +364,14 @@ class AmbientMixer {
       if (audio) {
         audio.volume = effectiveVolume / 100;
         //Play the sounds
-        audio.play();
+        audio
+          .play()
+          .catch((error) => console.error(`Failed to play ${soundId}`, error));
         this.ui.updatePlayButton(soundId, true);
       }
     }
-    //Update main Play btn and state
-    this.soundManager.isPlaying = true;
-    this.ui.updateMainPlayButton(true);
+    //Update main Play btn and state (prema tome sta stvarno svira)
+    this.updateMainPlayButtonState();
 
     //Set active preset
     if (presetKey) {

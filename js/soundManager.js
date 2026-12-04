@@ -59,14 +59,17 @@ export class SoundManager {
     // console.log(`Volume for ${soundId}:${volume}`);
     return true;
   }
-  //Play all sounds
-  playAll() {
-    for (const [soundId, audio] of this.audioElements) {
-      if (audio.paused) {
-        audio.play();
+  //Play given sounds (default: all loaded sounds)
+  playAll(soundIds = [...this.audioElements.keys()]) {
+    for (const soundId of soundIds) {
+      const audio = this.audioElements.get(soundId);
+      if (audio && audio.paused) {
+        audio
+          .play()
+          .catch((error) => console.error(`Failed to play ${soundId}`, error));
       }
     }
-    this.isPlaying = true;
+    this.isPlaying = soundIds.length > 0;
   }
   //Pause all sounds
   pauseAll() {

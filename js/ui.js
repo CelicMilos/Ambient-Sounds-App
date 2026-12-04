@@ -66,17 +66,32 @@ export class UI {
   }
 
   //Create Custom Preset Btn
+  //Wrapper drzi preset dugme i delete dugme jedno pored drugog,
+  //jer <button> ne sme da bude unutar drugog <button>-a
   createCustomPresetBtn(name, presetId) {
+    const wrapper = document.createElement("div");
+    wrapper.className = "custom-preset relative group";
+    wrapper.dataset.preset = presetId;
+
     const button = document.createElement("button");
+    button.type = "button";
     button.className =
-      "custom-preset-btn bg-white/10 hover:bg-white/20 px-4 py-2 rounded-lg transition-all duration-300 relative group";
+      "custom-preset-btn bg-white/10 hover:bg-white/20 px-4 py-2 rounded-lg transition-all duration-300";
     button.dataset.preset = presetId;
-    button.innerHTML = ` <i class="fas fa-star mr-2 text-yellow-400"></i>
-    ${name}
-    <button type="button" class="delete-preset absolute -top-2 -right-2 w-6 h-6 bg-red-500 rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-300" data-preset="${presetId}">
-      <i class="fas fa-times text-xs text-white"></i>
-    </button>`;
-    return button;
+    button.innerHTML = '<i class="fas fa-star mr-2 text-yellow-400"></i>';
+    //textContent - ime preseta se nikad ne tumaci kao HTML
+    button.append(document.createTextNode(name));
+
+    const deleteButton = document.createElement("button");
+    deleteButton.type = "button";
+    deleteButton.className =
+      "delete-preset absolute -top-2 -right-2 w-6 h-6 bg-red-500 rounded-full opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity duration-300";
+    deleteButton.dataset.preset = presetId;
+    deleteButton.title = `Delete "${name}"`;
+    deleteButton.innerHTML = '<i class="fas fa-times text-xs text-white"></i>';
+
+    wrapper.append(button, deleteButton);
+    return wrapper;
   }
 
   //Render all sound cards
@@ -164,7 +179,7 @@ export class UI {
     //Remove playing class from cards
     const cards = document.querySelectorAll(".sound-card");
     cards.forEach((card) => {
-      card.classList.remove("fa-playing");
+      card.classList.remove("playing");
     });
     //Reset Master Play/Pause btn
     this.updateMainPlayButton(false);
@@ -208,11 +223,11 @@ export class UI {
   }
   //Remove custom preset from UI
   removeCustomPreset(presetId) {
-    const button = document.querySelector(
-      `.custom-preset-btn[data-preset="${presetId}"]`
+    const wrapper = document.querySelector(
+      `.custom-preset[data-preset="${presetId}"]`
     );
-    if (button) {
-      button.remove();
+    if (wrapper) {
+      wrapper.remove();
     }
   }
   //Update timer display
