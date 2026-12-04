@@ -135,6 +135,7 @@ class AmbientMixer {
     const timerSelect = document.getElementById("timerSelect");
     if (timerSelect) {
       timerSelect.addEventListener("change", (e) => {
+        this.soundManager.cancelFade();
         const minutes = parseInt(e.target.value);
         if (minutes > 0) {
           this.timer.start(minutes);
@@ -165,6 +166,7 @@ class AmbientMixer {
   }
   //Toggle individual suonds
   async toggleSound(soundId) {
+    this.soundManager.cancelFade();
     const audio = this.soundManager.audioElements.get(soundId);
     if (!audio) {
       console.error(`Sound ${soundId} not found`);
@@ -202,6 +204,7 @@ class AmbientMixer {
   }
   //Toggle all sounds
   toggleAllSounds() {
+    this.soundManager.cancelFade();
     //Toggle sounds OFF
     if (this.soundManager.isPlaying) {
       this.soundManager.pauseAll();
@@ -241,6 +244,7 @@ class AmbientMixer {
   }
   // Set sound volume
   setSoundVolume(soundId, volume) {
+    this.soundManager.cancelFade();
     const audio = this.soundManager.audioElements.get(soundId);
     //Set sound volume in state - samo za zvuke koji su u miksu (sviraju,
     //ili su pauzirani sa Pause All), da slider na ugasenom zvuku
@@ -263,6 +267,7 @@ class AmbientMixer {
   }
   //Set master volume
   setMasterVolume(volume) {
+    this.soundManager.cancelFade();
     this.masterVolume = volume;
     //Update display
     const masterVolumeValue = document.getElementById("masterVolumeValue");
@@ -307,6 +312,7 @@ class AmbientMixer {
   }
   //Reset all sounds
   resetAll() {
+    this.soundManager.cancelFade();
     //Stop all sounds
     this.soundManager.stopAll();
 
@@ -344,6 +350,7 @@ class AmbientMixer {
       return;
     }
     //First,stop all sounds
+    this.soundManager.cancelFade();
     this.soundManager.stopAll();
     //Reset all volumes
     sounds.forEach((sound) => {
@@ -430,19 +437,22 @@ class AmbientMixer {
     }
   }
   //Timer complete callback function,FIRST ONE
-  onTimerComplete() {
-    //Stop all sounds
-    this.soundManager.pauseAll();
+  async onTimerComplete() {
+    //Reset timer dropdown odmah
+    const timerSelect = document.getElementById("timerSelect");
+    if (timerSelect) {
+      timerSelect.value = "0";
+    }
+    //Postepeno utisaj sve zvuke (10s), pa ih pauziraj
+    const completed = await this.soundManager.fadeOutAll(10000);
+    //Korisnik je nesto kliknuo tokom fade-a - ostavi stanje kakvo jeste
+    if (!completed) return;
+
     this.ui.updateMainPlayButton(false);
     //Update individual buttons
     sounds.forEach((sound) => {
       this.ui.updatePlayButton(sound.id, false);
     });
-    //Reset timer dropdown
-    const timerSelect = document.getElementById("timerSelect");
-    if (timerSelect) {
-      timerSelect.value = "0";
-    }
     //Clear and hide timer diplay
     if (this.ui.timerDisplay) {
       this.ui.timerDisplay.textContent = "";

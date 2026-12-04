@@ -2,6 +2,59 @@ export class SoundManager {
   constructor() {
     this.audioElements = new Map(); //unique key/value pairs key=soundID value=sound
     this.isPlaying = false;
+    this.fade = null; // { intervalId, originalVolumes, resolve }
+  }
+
+  //Postepeno utisava sve zvuke koji sviraju do 0, pa ih pauzira i vraca im
+  //originalnu jacinu, da sledeci Play krene na pravoj jacini
+  fadeOutAll(durationMs = 10000) {
+    this.cancelFade();
+
+    const playing = [...this.audioElements.values()].filter((a) => !a.paused);
+    if (playing.length === 0) {
+      this.isPlaying = false;
+      return Promise.resolve(true);
+    }
+
+    const originalVolumes = new Map(playing.map((a) => [a, a.volume]));
+    const stepMs = 50;
+    const start = performance.now();
+
+    return new Promise((resolve) => {
+      const intervalId = setInterval(() => {
+        const progress = Math.min((performance.now() - start) / durationMs, 1);
+
+        for (const [audio, volume] of originalVolumes) {
+          audio.volume = volume * (1 - progress);
+        }
+
+        if (progress >= 1) {
+          clearInterval(intervalId);
+          for (const [audio, volume] of originalVolumes) {
+            audio.pause();
+            audio.volume = volume;
+          }
+          this.fade = null;
+          this.isPlaying = false;
+          resolve(true);
+        }
+      }, stepMs);
+
+      this.fade = { intervalId, originalVolumes, resolve };
+    });
+  }
+
+  //Prekida fade i vraca jacine (npr. korisnik je nesto kliknuo tokom fade-a)
+  cancelFade() {
+    if (!this.fade) return;
+
+    clearInterval(this.fade.intervalId);
+    for (const [audio, volume] of this.fade.originalVolumes) {
+      audio.volume = volume;
+    }
+    const { resolve } = this.fade;
+    this.fade = null;
+    resolve(false); // false = fade je prekinut
   }
 
   //load a sound file
