@@ -2,6 +2,8 @@
 
 Create your perfect atmosphere with this beautiful and intuitive ambient sound mixer. Mix and match nature and ambient sounds to enhance focus, relaxation, or sleep.
 
+**🔗 Live demo:** https://celicmilos.github.io/Ambient-Sounds-App/
+
 ![Ambient Sound Mixer Screenshot](screen.png)
 
 ## ✨ Features
