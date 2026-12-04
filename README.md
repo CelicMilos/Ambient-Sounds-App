@@ -1,16 +1,17 @@
 # Ambient Sound Mixer 🎵
 
-Create your perfect atmosphere with this beautiful and intuitive ambient sound mixer. Mix and match various nature sounds, white noise, and ambient audio to enhance focus, relaxation, or sleep.
+Create your perfect atmosphere with this beautiful and intuitive ambient sound mixer. Mix and match nature and ambient sounds to enhance focus, relaxation, or sleep.
 
 ![Ambient Sound Mixer Screenshot](screen.png)
 
 ## ✨ Features
 
 ### 🎛️ Sound Mixing
-- **12+ High-Quality Ambient Sounds** - Rain, thunderstorm, ocean waves, forest, fireplace, wind, white noise, coffee shop ambience, and more
+- **8 Ambient Sounds** - Rain, ocean waves, forest, fireplace, thunder, wind, coffee shop and night ambience
 - **Individual Volume Controls** - Fine-tune each sound independently with smooth volume sliders
 - **Master Volume Control** - Adjust overall mix volume instantly
 - **Play/Pause Individual Sounds** - Toggle sounds on/off while maintaining volume settings
+- **Play/Pause All** - Pause the whole mix and resume exactly the sounds that were playing
 - **Visual Feedback** - Animated sound cards with hover effects and play state indicators
 
 ### 🎨 Presets & Customization
@@ -25,7 +26,7 @@ Create your perfect atmosphere with this beautiful and intuitive ambient sound m
 ### ⏱️ Timer Features
 - **Sleep Timer** - Set automatic stop timers (5, 15, 30, or 60 minutes)
 - **Visual Countdown** - See remaining time at a glance
-- **Auto-Stop** - All sounds fade out smoothly when timer expires
+- **Auto-Stop** - All sounds fade out smoothly over 10 seconds when the timer expires (any interaction during the fade cancels it)
 
 ### 🎨 User Interface
 - **Dark/Light Theme Toggle** - Switch between beautiful dark and light color schemes
@@ -35,18 +36,28 @@ Create your perfect atmosphere with this beautiful and intuitive ambient sound m
 - **Backdrop Blur Effects** - Modern glassmorphism design elements
 
 ### 🔧 Technical Features
-- **No Installation Required** - Runs directly in your browser
-- **Offline Support** - Once loaded, works without internet connection
+- **No Build Step** - Plain HTML, CSS and JavaScript served by any static file server
+- **Offline Support** - Tailwind CSS and Font Awesome are bundled locally in `vendor/`, so no internet connection is needed
 - **LocalStorage Integration** - Saves your preferences and custom presets
 - **Modular Architecture** - Clean, maintainable code structure
 - **ES6 Modules** - Modern JavaScript with proper separation of concerns
 
 ## 🚀 Getting Started
 
+> **Note:** The app uses ES modules, which browsers refuse to load from a
+> `file://` address. Opening `index.html` by double-clicking will show an empty
+> page — always run it through a local web server (no internet required).
+
 ### Quick Start
 1. Clone or download this repository
-2. Open `index.html` in your web browser
-3. Start mixing your perfect ambient soundscape!
+2. Start a local server in the project folder:
+   ```bash
+   npx serve
+   # or
+   python -m http.server 8000
+   ```
+3. Open the printed address (e.g. `http://localhost:8000`) in your browser
+4. Start mixing your perfect ambient soundscape!
 
 ### Local Development
 ```bash
@@ -56,13 +67,7 @@ git clone https://github.com/yourusername/ambient-sound-mixer.git
 # Navigate to project directory
 cd ambient-sound-mixer
 
-# Open in browser (or use a local server)
-open index.html
-
-# For development with live reload (optional)
-# You can use any static file server like:
-npx serve
-# or
+# Serve the files (VS Code's "Live Server" extension also works)
 python -m http.server 8000
 ```
 
@@ -72,20 +77,27 @@ python -m http.server 8000
 ambient-sound-mixer/
 ├── index.html              # Main HTML file
 ├── css/
-│   └── styles.css         # Custom styles and animations
+│   └── styles.css          # Custom styles, light theme and animations
 ├── js/
-│   ├── app.js            # Main application logic
-│   ├── soundData.js     # Sound definitions and presets
-│   ├── soundManager.js  # Audio handling and playback
-│   ├── presetManager.js # Preset save/load functionality
-│   ├── timer.js         # Timer implementation
-│   └── ui.js            # UI components and interactions
-├── sounds/              # Audio files directory
+│   ├── app.js              # Main application logic
+│   ├── soundData.js        # Sound definitions and default presets
+│   ├── soundManager.js     # Audio playback, volume and fade-out
+│   ├── presetManager.js    # Custom preset save/load/delete (localStorage)
+│   ├── timer.js            # Sleep timer countdown
+│   └── ui.js               # UI rendering and updates
+├── audio/                  # Sound files (see audio/README.md)
 │   ├── rain.mp3
 │   ├── ocean.mp3
-│   ├── forest.mp3
-│   └── ...              # Additional sound files
-└── screen.png           # Application screenshot
+│   ├── birds.mp3           # used by the "Forest" sound
+│   ├── fireplace.mp3
+│   ├── thunder.mp3
+│   ├── wind.mp3
+│   ├── cafe.mp3
+│   └── night.mp3
+├── vendor/                 # Local copies of third-party libraries (offline use)
+│   ├── tailwind/           # Tailwind CSS (Play CDN script)
+│   └── fontawesome/        # Font Awesome 6.5.1 (CSS + webfonts)
+└── screen.png              # Application screenshot
 
 ```
 
@@ -103,24 +115,24 @@ ambient-sound-mixer/
 ## 💡 Usage Tips
 
 ### Creating the Perfect Mix
-1. Start with a base sound (rain, ocean, or white noise)
+1. Start with a base sound (rain, ocean, or wind)
 2. Layer in complementary sounds at lower volumes
 3. Adjust master volume to comfortable level
 4. Save your mix as a custom preset for quick access
 
 ### Recommended Combinations
-- **Deep Focus**: White noise (50%) + Rain (30%) + Coffee shop (20%)
+- **Deep Focus**: Rain (50%) + Coffee shop (30%) + Wind (20%)
 - **Meditation**: Ocean waves (60%) + Wind (20%) + Forest (20%)
 - **Cozy Evening**: Fireplace (70%) + Rain (30%)
-- **Sleep Aid**: Pink noise (40%) + Ocean waves (30%) + Wind (30%)
+- **Stormy Night**: Rain (50%) + Thunder (30%) + Night (20%)
 
 ## 🛠️ Technologies Used
 
 - **HTML5** - Semantic markup
-- **Tailwind CSS** - Utility-first styling
+- **Tailwind CSS** - Utility-first styling (bundled locally)
 - **JavaScript (ES6+)** - Modern JavaScript with modules
-- **Font Awesome** - Icon library
-- **Web Audio API** - Audio playback and control
+- **Font Awesome** - Icon library (bundled locally)
+- **HTML5 Audio** - Audio playback, looping and volume control
 - **LocalStorage API** - Persistent data storage
 
 ## 📝 Browser Compatibility

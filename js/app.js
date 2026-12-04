@@ -1,8 +1,8 @@
-import { PresetManager } from './presetManager.js';
-import { sounds, defaultPresets } from './soundData.js';
-import { SoundManager } from './soundManager.js';
-import { UI } from './ui.js';
-import { Timer } from './timer.js';
+import { PresetManager } from "./presetManager.js";
+import { sounds, defaultPresets } from "./soundData.js";
+import { SoundManager } from "./soundManager.js";
+import { UI } from "./ui.js";
+import { Timer } from "./timer.js";
 
 class AmbientMixer {
   // Initialize dependencies and default state
@@ -42,24 +42,24 @@ class AmbientMixer {
 
       this.isInitialized = true;
     } catch (error) {
-      console.error('Failed to initialize app: ', error);
+      console.error("Failed to initialize app: ", error);
     }
   }
 
   // Setup all event listeners
   setupEventListeners() {
     // Handle all clicks with event delegation
-    document.addEventListener('click', async (e) => {
+    document.addEventListener("click", async (e) => {
       // Check if play button was clicked
-      if (e.target.closest('.play-btn')) {
-        const soundId = e.target.closest('.play-btn').dataset.sound;
+      if (e.target.closest(".play-btn")) {
+        const soundId = e.target.closest(".play-btn").dataset.sound;
         await this.toggleSound(soundId);
       }
 
       // Check if delete button was clicked
-      if (e.target.closest('.delete-preset')) {
+      if (e.target.closest(".delete-preset")) {
         e.stopPropagation();
-        const presetId = e.target.closest('.delete-preset').dataset.preset;
+        const presetId = e.target.closest(".delete-preset").dataset.preset;
 
         this.deleteCustomPreset(presetId);
 
@@ -67,21 +67,21 @@ class AmbientMixer {
       }
 
       // Check if a default preset button was clicked
-      if (e.target.closest('.preset-btn')) {
-        const presetKey = e.target.closest('.preset-btn').dataset.preset;
+      if (e.target.closest(".preset-btn")) {
+        const presetKey = e.target.closest(".preset-btn").dataset.preset;
         await this.loadPreset(presetKey);
       }
 
       // Check if a default preset button was clicked
-      if (e.target.closest('.custom-preset-btn')) {
-        const presetKey = e.target.closest('.custom-preset-btn').dataset.preset;
+      if (e.target.closest(".custom-preset-btn")) {
+        const presetKey = e.target.closest(".custom-preset-btn").dataset.preset;
         await this.loadPreset(presetKey, true);
       }
     });
 
     // Handle volume slider changes
-    document.addEventListener('input', (e) => {
-      if (e.target.classList.contains('volume-slider')) {
+    document.addEventListener("input", (e) => {
+      if (e.target.classList.contains("volume-slider")) {
         const soundId = e.target.dataset.sound;
         const volume = parseInt(e.target.value);
         this.setSoundVolume(soundId, volume);
@@ -89,9 +89,9 @@ class AmbientMixer {
     });
 
     // Handle master volume slider
-    const masterVolumeSlider = document.getElementById('masterVolume');
+    const masterVolumeSlider = document.getElementById("masterVolume");
     if (masterVolumeSlider) {
-      masterVolumeSlider.addEventListener('input', (e) => {
+      masterVolumeSlider.addEventListener("input", (e) => {
         const volume = parseInt(e.target.value);
         this.setMasterVolume(volume);
       });
@@ -99,45 +99,45 @@ class AmbientMixer {
 
     // Handle master play/pause button
     if (this.ui.playPauseButton) {
-      this.ui.playPauseButton.addEventListener('click', () => {
+      this.ui.playPauseButton.addEventListener("click", () => {
         this.toggleAllSounds();
       });
     }
 
     // Handle reset button
     if (this.ui.resetButton) {
-      this.ui.resetButton.addEventListener('click', () => {
+      this.ui.resetButton.addEventListener("click", () => {
         this.resetAll();
       });
     }
 
     // Save preset button
-    const saveButton = document.getElementById('savePreset');
+    const saveButton = document.getElementById("savePreset");
     if (saveButton) {
-      saveButton.addEventListener('click', () => {
+      saveButton.addEventListener("click", () => {
         this.showSavePresetModal();
       });
     }
 
     // Confirm save preset button
-    const confirmSaveButton = document.getElementById('confirmSave');
+    const confirmSaveButton = document.getElementById("confirmSave");
     if (confirmSaveButton) {
-      confirmSaveButton.addEventListener('click', () => {
+      confirmSaveButton.addEventListener("click", () => {
         this.saveCurrentPreset();
       });
     }
 
     // Cancel save preset button
-    const cancelSaveButton = document.getElementById('cancelSave');
+    const cancelSaveButton = document.getElementById("cancelSave");
     if (cancelSaveButton) {
-      cancelSaveButton.addEventListener('click', () => {
+      cancelSaveButton.addEventListener("click", () => {
         this.ui.hideModal();
       });
     }
 
     // Close modal if backdrop is clicked
     if (this.ui.modal) {
-      this.ui.modal.addEventListener('click', (e) => {
+      this.ui.modal.addEventListener("click", (e) => {
         if (e.target === this.ui.modal) {
           this.ui.hideModal();
         }
@@ -145,9 +145,10 @@ class AmbientMixer {
     }
 
     // Timer select
-    const timerSelect = document.getElementById('timerSelect');
+    const timerSelect = document.getElementById("timerSelect");
     if (timerSelect) {
-      timerSelect.addEventListener('change', (e) => {
+      timerSelect.addEventListener("change", (e) => {
+        this.soundManager.cancelFade();
         const minutes = parseInt(e.target.value);
         if (minutes > 0) {
           this.timer.start(minutes);
@@ -160,7 +161,7 @@ class AmbientMixer {
 
     // Theme toggle
     if (this.ui.themeToggle) {
-      this.ui.themeToggle.addEventListener('click', () => {
+      this.ui.themeToggle.addEventListener("click", () => {
         this.ui.toggleTheme();
       });
     }
@@ -179,6 +180,7 @@ class AmbientMixer {
 
   // Toggle individual sound
   async toggleSound(soundId) {
+    this.soundManager.cancelFade();
     const audio = this.soundManager.audioElements.get(soundId);
 
     if (!audio) {
@@ -189,7 +191,7 @@ class AmbientMixer {
     if (audio.paused) {
       // Get current slider value
       const card = document.querySelector(`[data-sound="${soundId}"]`);
-      const slider = card.querySelector('.volume-slider');
+      const slider = card.querySelector(".volume-slider");
       let volume = parseInt(slider.value);
 
       // If slider is at 0, default to 50%
@@ -201,18 +203,16 @@ class AmbientMixer {
       // Set current sound state
       this.currentSoundState[soundId] = volume;
 
-      // Sound is off, turn it on
-      this.soundManager.setVolume(soundId, volume);
+      // Sound is off, turn it on (scaled by master volume)
+      this.soundManager.setVolume(soundId, (volume * this.masterVolume) / 100);
       await this.soundManager.playSound(soundId);
       this.ui.updateSoundPlayButton(soundId, true);
     } else {
       // Sound is on, shut it off
+      // Sound is on, shut it off and remove it from the current mix
       this.soundManager.pauseSound(soundId);
       this.currentSoundState[soundId] = 0;
       this.ui.updateSoundPlayButton(soundId, false);
-
-      // Set current sound state to 0 when paused
-      this.currentSoundState[soundId] = 0;
     }
 
     // Update main play button state
@@ -221,6 +221,7 @@ class AmbientMixer {
 
   // Toggle all sounds
   toggleAllSounds() {
+    this.soundManager.cancelFade();
     if (this.soundManager.isPlaying) {
       // Toggle sounds off
       this.soundManager.pauseAll();
@@ -229,18 +230,26 @@ class AmbientMixer {
         this.ui.updateSoundPlayButton(sound.id, false);
       });
     } else {
-      // Toggle sounds on
-      for (const [soundId, audio] of this.soundManager.audioElements) {
-        const card = document.querySelector(`[data-sound=${soundId}]`);
-        const slider = card?.querySelector('.volume-slider');
+      // Resume the current mix (sounds that were on before pausing).
+      // If there is no mix yet, start every sound at 50%.
+      let soundIds = Object.keys(this.currentSoundState).filter(
+        (id) => this.currentSoundState[id] > 0
+      );
+      if (soundIds.length === 0) {
+        soundIds = [...this.soundManager.audioElements.keys()];
+      }
 
-        if (slider) {
+      for (const soundId of soundIds) {
+        const audio = this.soundManager.audioElements.get(soundId);
+        const card = document.querySelector(`[data-sound="${soundId}"]`);
+        const slider = card?.querySelector(".volume-slider");
+
+        if (audio && slider) {
           let volume = parseInt(slider.value);
 
           if (volume === 0) {
             volume = 50;
-            slider.value = 50;
-            this.ui.updateVolumeDisplay(soundId, 50);
+            this.ui.updateVolumeDisplay(soundId, volume);
           }
 
           this.currentSoundState[soundId] = volume;
@@ -251,23 +260,27 @@ class AmbientMixer {
         }
       }
 
-      // Play all sounds
-      this.soundManager.playAll();
-
-      this.ui.updateMainPlayButton(true);
+      this.soundManager.playAll(soundIds);
+      this.ui.updateMainPlayButton(soundIds.length > 0);
     }
   }
 
   // Set sound volume
   setSoundVolume(soundId, volume) {
-    // Set sound volume in state
-    this.currentSoundState[soundId] = volume;
+    this.soundManager.cancelFade();
+    const audio = this.soundManager.audioElements.get(soundId);
 
-    // Caclulate effective volume with master volume
+    // Update state only for sounds that are part of the mix (playing, or
+    // paused by "Pause All"), so a slider on a sound that is off doesn't
+    // end up in a saved preset
+    if ((audio && !audio.paused) || this.currentSoundState[soundId] > 0) {
+      this.currentSoundState[soundId] = volume;
+    }
+
+    // Calculate effective volume with master volume
     const effectiveVolume = (volume * this.masterVolume) / 100;
 
     // Update the sound volume with the scaled volume
-    const audio = this.soundManager.audioElements.get(soundId);
 
     if (audio) {
       audio.volume = effectiveVolume / 100;
@@ -282,10 +295,11 @@ class AmbientMixer {
 
   // Set master volume
   setMasterVolume(volume) {
+    this.soundManager.cancelFade();
     this.masterVolume = volume;
 
     // Update the display
-    const masterVolumeValue = document.getElementById('masterVolumeValue');
+    const masterVolumeValue = document.getElementById("masterVolumeValue");
     if (masterVolumeValue) {
       masterVolumeValue.textContent = `${volume}%`;
     }
@@ -299,7 +313,7 @@ class AmbientMixer {
     for (const [soundId, audio] of this.soundManager.audioElements) {
       if (!audio.paused) {
         const card = document.querySelector(`[data-sound="${soundId}"]`);
-        const slider = card?.querySelector('.volume-slider');
+        const slider = card?.querySelector(".volume-slider");
 
         if (slider) {
           const individualVolume = parseInt(slider.value);
@@ -331,6 +345,7 @@ class AmbientMixer {
 
   // Reset everything to default state
   resetAll() {
+    this.soundManager.cancelFade();
     // Stop all sounds
     this.soundManager.stopAll();
 
@@ -340,7 +355,7 @@ class AmbientMixer {
     // Reset timer
     this.timer.stop();
     if (this.ui.timerSelect) {
-      this.ui.timerSelect.value = '0';
+      this.ui.timerSelect.value = "0";
     }
 
     // Reset active preset
@@ -371,6 +386,7 @@ class AmbientMixer {
     }
 
     // First, stop all sounds
+    this.soundManager.cancelFade();
     this.soundManager.stopAll();
 
     // Reset all volumes to 0
@@ -398,14 +414,15 @@ class AmbientMixer {
         audio.volume = effectiveVolume / 100;
 
         // Play sound
-        audio.play();
+        audio
+          .play()
+          .catch((error) => console.error(`Failed to play ${soundId}`, error));
         this.ui.updateSoundPlayButton(soundId, true);
       }
     }
 
     // Update main play button and state
-    this.soundManager.isPlaying = true;
-    this.ui.updateMainPlayButton(true);
+    this.updateMainPlayButtonState();
 
     // Set active preset
     if (presetKey) {
@@ -421,7 +438,7 @@ class AmbientMixer {
     );
 
     if (!hasActiveSounds) {
-      alert('No active sounds for preset');
+      alert("No active sounds for preset");
       return;
     }
 
@@ -430,11 +447,11 @@ class AmbientMixer {
 
   // Save current preset
   saveCurrentPreset() {
-    const nameInput = document.getElementById('presetName');
+    const nameInput = document.getElementById("presetName");
     const name = nameInput.value.trim();
 
     if (!name) {
-      alert('Please enter a preset name');
+      alert("Please enter a preset name");
       return;
     }
 
@@ -473,9 +490,19 @@ class AmbientMixer {
   }
 
   //Timer complete callback
-  onTimerComplete() {
-    // Stop all sounds
-    this.soundManager.pauseAll();
+  async onTimerComplete() {
+    // Reset timer dropdown right away
+    const timerSelect = document.getElementById("timerSelect");
+    if (timerSelect) {
+      timerSelect.value = "0";
+    }
+
+    // Fade all sounds out smoothly, then pause them
+    const completed = await this.soundManager.fadeOutAll(10000);
+
+    // User interacted during the fade (played, moved a slider...) - keep their state
+    if (!completed) return;
+
     this.ui.updateMainPlayButton(false);
 
     // Update individual buttons
@@ -483,22 +510,16 @@ class AmbientMixer {
       this.ui.updateSoundPlayButton(sound.id, false);
     });
 
-    // Reset timer dropdown
-    const timerSelect = document.getElementById('timerSelect');
-    if (timerSelect) {
-      timerSelect.value = '0';
-    }
-
     // Clear and hide timer display
     if (this.ui.timerDisplay) {
-      this.ui.timerDisplay.textContent = '';
-      this.ui.timerDisplay.classList.add('hidden');
+      this.ui.timerDisplay.textContent = "";
+      this.ui.timerDisplay.classList.add("hidden");
     }
   }
 }
 
 // Initialize app when DOM is ready
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener("DOMContentLoaded", () => {
   const app = new AmbientMixer();
   app.init();
 });

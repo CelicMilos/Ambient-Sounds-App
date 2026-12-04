@@ -43,6 +43,26 @@ body.light-theme .text-white\/60 {
     color: rgba(45, 52, 54, 0.6) !important;
 }
 
+/* Select dropdowns (timer) - the option list is drawn by the browser/OS,
+   so it needs explicit colors for each theme to stay readable */
+select {
+    color-scheme: dark;
+}
+
+select option {
+    background-color: #312e81; /* indigo-900 */
+    color: #ffffff;
+}
+
+body.light-theme select {
+    color-scheme: light;
+}
+
+body.light-theme select option {
+    background-color: #ffffff;
+    color: #2d3436;
+}
+
 body.light-theme input[type="range"]::-webkit-slider-track {
     background: rgba(0, 0, 0, 0.2);
 }

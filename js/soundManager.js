@@ -2,6 +2,59 @@ export class SoundManager {
   constructor() {
     this.audioElements = new Map();
     this.isPlaying = false;
+    this.fade = null; // { intervalId, originalVolumes, resolve }
+  }
+
+  // Gradually lower all playing sounds to 0, then pause them and restore
+  // their original volumes so the next play starts at the right level.
+  fadeOutAll(durationMs = 10000) {
+    this.cancelFade();
+
+    const playing = [...this.audioElements.values()].filter((a) => !a.paused);
+    if (playing.length === 0) {
+      this.isPlaying = false;
+      return Promise.resolve(true);
+    }
+
+    const originalVolumes = new Map(playing.map((a) => [a, a.volume]));
+    const stepMs = 50;
+    const start = performance.now();
+
+    return new Promise((resolve) => {
+      const intervalId = setInterval(() => {
+        const progress = Math.min((performance.now() - start) / durationMs, 1);
+
+        for (const [audio, volume] of originalVolumes) {
+          audio.volume = volume * (1 - progress);
+        }
+
+        if (progress >= 1) {
+          clearInterval(intervalId);
+          for (const [audio, volume] of originalVolumes) {
+            audio.pause();
+            audio.volume = volume;
+          }
+          this.fade = null;
+          this.isPlaying = false;
+          resolve(true);
+        }
+      }, stepMs);
+
+      this.fade = { intervalId, originalVolumes, resolve };
+    });
+  }
+
+  // Stop a running fade and restore volumes (e.g. user interacted mid-fade)
+  cancelFade() {
+    if (!this.fade) return;
+
+    clearInterval(this.fade.intervalId);
+    for (const [audio, volume] of this.fade.originalVolumes) {
+      audio.volume = volume;
+    }
+    const { resolve } = this.fade;
+    this.fade = null;
+    resolve(false); // false = fade was cancelled
   }
 
   // Load a sound file
@@ -59,14 +112,17 @@ export class SoundManager {
     return true;
   }
 
-  // Play all sounds
-  playAll() {
-    for (const [soundId, audio] of this.audioElements) {
-      if (audio.paused) {
-        audio.play();
+  // Play the given sounds (defaults to every loaded sound)
+  playAll(soundIds = [...this.audioElements.keys()]) {
+    for (const soundId of soundIds) {
+      const audio = this.audioElements.get(soundId);
+      if (audio && audio.paused) {
+        audio
+          .play()
+          .catch((error) => console.error(`Failed to play ${soundId}`, error));
       }
     }
-    this.isPlaying = true;
+    this.isPlaying = soundIds.length > 0;
   }
 
   // Pause all sounds
