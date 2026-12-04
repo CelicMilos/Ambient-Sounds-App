@@ -1,10 +1,10 @@
 # Audio Files
 
-This folder should contain the ambient sound files in MP3 format:
+This folder contains the ambient sound files in MP3 format (file names are referenced in `js/soundData.js`):
 
 - `rain.mp3` - Gentle rainfall sound
 - `ocean.mp3` - Ocean waves
-- `forest.mp3` - Forest ambience with birds
+- `birds.mp3` - Forest ambience with birds (used by the "Forest" sound)
 - `fireplace.mp3` - Crackling fire
 - `thunder.mp3` - Distant thunder
 - `wind.mp3` - Wind sounds
@@ -35,5 +35,3 @@ For the best results, you can record your own ambient sounds:
 - Duration: 1-3 minutes minimum (will loop)
 - Quality: 128-192 kbps
 - Make sure files loop seamlessly
-
-The app includes placeholder audio for demonstration purposes.
