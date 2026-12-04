@@ -1,0 +1,16 @@
+# macOS
+.DS_Store
+
+# Visual Studio / VS Code
+.vs/
+.vscode/
+
+# Windows
+Thumbs.db
+desktop.ini
+
+# Node (if a local server / tooling is ever installed)
+node_modules/
+
+# Logs
+*.log
